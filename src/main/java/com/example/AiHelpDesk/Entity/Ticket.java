@@ -23,7 +23,7 @@ public class Ticket {
     private String summary;
 
     @Column(unique = true)
-    private String userName;
+    private String email;
     @Enumerated(EnumType.STRING)
     private Status status;
 

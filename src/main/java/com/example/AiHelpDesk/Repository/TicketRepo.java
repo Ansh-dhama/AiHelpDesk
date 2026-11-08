@@ -7,5 +7,5 @@ import java.util.Optional;
 
 public interface TicketRepo extends JpaRepository<Ticket, Long> {
     Optional<Ticket> findById(Long id);
-    Optional<Ticket> findByUserName(String userName);
+    Optional<Ticket> findByEmail(String email);
 }
