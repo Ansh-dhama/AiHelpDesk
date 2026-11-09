@@ -5,6 +5,7 @@ import com.example.AiHelpDesk.Tools.TicketTool;
 import com.openai.models.ChatModel;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.memory.ChatMemory;
+import org.springframework.ai.rag.advisor.RetrievalAugmentationAdvisor;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.Resource;
@@ -17,12 +18,16 @@ public class AiServiceImpl implements AiService {
    private ChatClient chatClient;
    private TicketTool ticketTool;
    private EmailTool emailTool;
+   private RagService ragService;
    @Value("classpath:helpDesk.st")
    private Resource helpDeskPropmt;
-   public AiServiceImpl(@Qualifier("openChat") ChatClient chatClient , TicketTool ticketTool, EmailTool emailTool) {
+
+
+   public AiServiceImpl(@Qualifier("openChat") ChatClient chatClient , TicketTool ticketTool, EmailTool emailTool, RagService ragService, LoadData loadData) {
        this.chatClient = chatClient;
        this.ticketTool = ticketTool;
        this.emailTool = emailTool;
+       this.ragService = ragService;
    }
 
     @Override
@@ -31,9 +36,15 @@ public class AiServiceImpl implements AiService {
        return chatClient.prompt()
                .user(query)
                .tools(ticketTool, emailTool)
-               .advisors(a-> a.param(ChatMemory.CONVERSATION_ID , userId))
                .system(helpDeskPropmt)
+               .advisors(getAugmentationAdvisor())
+               .advisors(a-> a.param(ChatMemory.CONVERSATION_ID , userId))
                .stream()
                .content();
+    }
+
+
+    private RetrievalAugmentationAdvisor getAugmentationAdvisor() {
+       return  ragService.getAugmentationAdvisor();
     }
 }

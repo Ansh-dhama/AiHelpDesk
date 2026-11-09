@@ -7,9 +7,9 @@ import java.util.Optional;
 
 public interface TicketService {
 
-    void createTicket(Ticket ticket);
+    Optional<Ticket> createTicket(Ticket ticket);
 
-    void updateTicket(Ticket ticket);
+    Optional<Ticket> updateTicket(Ticket ticket);
 
     void deleteTicket(Ticket ticket);
 

@@ -14,13 +14,13 @@ public class TicketServiceImpl implements TicketService {
         this.ticketRepo = ticketRepo;
     }
     @Override
-    public void createTicket(Ticket ticket) {
-        ticketRepo.save(ticket);
+    public Optional<Ticket> createTicket(Ticket ticket) {
+        return ticketRepo.save(ticket) != null ? Optional.of(ticket) : Optional.empty();
     }
 
     @Override
-    public void updateTicket(Ticket ticket) {
-        ticketRepo.save(ticket);
+    public Optional<Ticket> updateTicket(Ticket ticket) {
+        return ticketRepo.save(ticket) != null ? Optional.of(ticket) : Optional.empty();
     }
 
     @Override
