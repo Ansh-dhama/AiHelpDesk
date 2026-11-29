@@ -37,7 +37,6 @@ public class AiConfig {
         MessageChatMemoryAdvisor advisor = MessageChatMemoryAdvisor.builder(chatMemory).build();
 
         return ChatClient.builder(googleGenAiChatModel)
-                .defaultAdvisors(advisor)
                 .build();
     }
 
