@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Vanya — GoBharatFresh Help Desk</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥬</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        fresh: {
+                            50:  '#f0fdf4',
+                            100: '#dcfce7',
+                            200: '#bbf7d0',
+                            300: '#86efac',
+                            400: '#4ade80',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        },
+                        orange: {
+                            50:  '#fff7ed',
+                            100: '#ffedd5',
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        },
+                    },
+                },
+            },
+        };
+    </script>
+    <style>
+        html, body { height: 100%; overflow: hidden; }
+
+        /* Scrollbar */
+        #chat-messages::-webkit-scrollbar { width: 6px; }
+        #chat-messages::-webkit-scrollbar-track { background: transparent; }
+        #chat-messages::-webkit-scrollbar-thumb { background: #bbf7d0; border-radius: 3px; }
+        #chat-messages::-webkit-scrollbar-thumb:hover { background: #86efac; }
+        .dark #chat-messages::-webkit-scrollbar-thumb { background: #166534; }
+        .dark #chat-messages::-webkit-scrollbar-thumb:hover { background: #15803d; }
+
+        /* Typing dots */
+        .typing-dot { animation: typingBounce 1.4s infinite ease-in-out both; }
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+        .typing-dot:nth-child(3) { animation-delay: 0s; }
+        @keyframes typingBounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Message entrance */
+        .msg-enter { animation: fadeSlideUp 0.3s ease-out; }
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Status dot pulse */
+        .status-dot { animation: pulse-dot 2s infinite; }
+        @keyframes pulse-dot {
+            0%   { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+            70%  { box-shadow: 0 0 0 8px rgba(74, 222, 128, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        /* Floating veggies */
+        .float-item { animation: floatUp 20s infinite linear; opacity: 0.12; }
+        .float-item:nth-child(2) { animation-delay: -7s; animation-duration: 25s; }
+        .float-item:nth-child(3) { animation-delay: -14s; animation-duration: 18s; }
+        @keyframes floatUp {
+            0%   { transform: translateY(100vh) rotate(0deg); }
+            100% { transform: translateY(-120vh) rotate(360deg); }
+        }
+
+        /* Delivery bike */
+        .bike-move { animation: bikeRide 8s ease-in-out infinite; }
+        @keyframes bikeRide {
+            0%, 100% { transform: translateX(0); }
+            50%      { transform: translateX(12px); }
+        }
+
+        /* Mobile sidebar overlay */
+        .sidebar-overlay {
+            transition: opacity 0.3s ease;
+        }
+        .sidebar-panel {
+            transition: transform 0.3s ease;
+        }
+
+        /* Scroll-to-bottom button */
+        .scroll-btn {
+            transition: opacity 0.2s ease, transform 0.2s ease;
+        }
+
+        /* Markdown rendering in bot messages */
+        .bot-markdown h1 { font-size: 1.25rem; font-weight: 700; margin: 0.75rem 0 0.375rem; }
+        .bot-markdown h2 { font-size: 1.125rem; font-weight: 700; margin: 0.625rem 0 0.3rem; }
+        .bot-markdown h3 { font-size: 1rem; font-weight: 600; margin: 0.5rem 0 0.25rem; }
+        .bot-markdown p { margin: 0.375rem 0; }
+        .bot-markdown ul { list-style: disc; margin-left: 1.25rem; margin-top: 0.25rem; margin-bottom: 0.25rem; }
+        .bot-markdown ol { list-style: decimal; margin-left: 1.25rem; margin-top: 0.25rem; margin-bottom: 0.25rem; }
+        .bot-markdown li { margin: 0.15rem 0; }
+        .bot-markdown code:not(.code-block) {
+            background: #f0fdf4; color: #15803d; padding: 0.125rem 0.375rem;
+            border-radius: 0.25rem; font-size: 0.8125rem; font-family: ui-monospace, monospace;
+        }
+        .dark .bot-markdown code:not(.code-block) {
+            background: #14532d; color: #86efac;
+        }
+        .bot-markdown pre {
+            background: #1e293b; color: #e2e8f0; padding: 0.75rem 1rem;
+            border-radius: 0.5rem; overflow-x: auto; margin: 0.5rem 0;
+            font-size: 0.8125rem; line-height: 1.5;
+        }
+        .bot-markdown pre code.code-block {
+            background: none; color: inherit; padding: 0; font-size: inherit;
+        }
+        .bot-markdown blockquote {
+            border-left: 3px solid #86efac; padding-left: 0.75rem;
+            color: #6b7280; margin: 0.5rem 0; font-style: italic;
+        }
+        .dark .bot-markdown blockquote { border-left-color: #166534; color: #9ca3af; }
+        .bot-markdown table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; font-size: 0.875rem; }
+        .bot-markdown th, .bot-markdown td { border: 1px solid #d1d5db; padding: 0.375rem 0.625rem; text-align: left; }
+        .dark .bot-markdown th, .dark .bot-markdown td { border-color: #374151; }
+        .bot-markdown th { background: #f0fdf4; font-weight: 600; }
+        .dark .bot-markdown th { background: #14532d; }
+        .bot-markdown hr { border: none; border-top: 1px solid #d1d5db; margin: 0.75rem 0; }
+        .dark .bot-markdown hr { border-top-color: #374151; }
+        .bot-markdown a { color: #16a34a; text-decoration: underline; }
+        .bot-markdown strong { font-weight: 600; }
+        .bot-markdown em { font-style: italic; }
+
+        /* Copy button */
+        .copy-btn {
+            opacity: 0; transition: opacity 0.2s ease;
+        }
+        .msg-wrapper:hover .copy-btn {
+            opacity: 1;
+        }
+
+        /* Toast */
+        .toast-enter { transform: translateX(0) !important; }
+    </style>
+</head>
+
+<body class="h-full bg-gray-50 dark:bg-gray-950 transition-colors duration-300">
+
+    <div class="h-full flex flex-col lg:flex-row">
+
+        <!-- ── MOBILE SIDEBAR OVERLAY ── -->
+        <div id="sidebar-overlay" class="sidebar-overlay fixed inset-0 bg-black/50 z-40 hidden opacity-0 lg:hidden"
+             onclick="closeMobileSidebar()"></div>
+
+        <!-- ── LEFT SIDEBAR ── -->
+        <aside id="sidebar-panel"
+               class="sidebar-panel fixed inset-y-0 left-0 z-50 w-[300px] sm:w-[340px]
+                      bg-gradient-to-br from-fresh-700 via-fresh-800 to-fresh-900
+                      overflow-hidden flex flex-col shrink-0
+                      -translate-x-full lg:translate-x-0 lg:relative lg:z-auto
+                      lg:w-[340px] xl:w-[400px]">
+            <!-- Floating decorative elements -->
+            <div class="float-item absolute left-10 bottom-0 text-7xl">🥬</div>
+            <div class="float-item absolute right-8 bottom-0 text-6xl">🍅</div>
+            <div class="float-item absolute left-1/2 bottom-0 text-5xl">🥕</div>
+
+            <!-- Close button (mobile only) -->
+            <button onclick="closeMobileSidebar()"
+                    class="lg:hidden absolute top-4 right-4 z-10 p-2 rounded-lg hover:bg-white/10 text-white/80 hover:text-white transition">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/>
+                </svg>
+            </button>
+
+            <div class="relative z-10 flex flex-col justify-between h-full px-8 lg:px-10 py-10 lg:py-12">
+                <!-- Branding -->
+                <div>
+                    <div class="flex items-center gap-3 mb-8">
+                        <div class="w-14 h-14 bg-white/15 backdrop-blur rounded-2xl flex items-center justify-center text-3xl">
+                            🥬
+                        </div>
+                        <div>
+                            <h1 class="text-white font-extrabold text-xl tracking-tight">GoBharatFresh</h1>
+                            <p class="text-fresh-300 text-xs font-medium">Fresh Delivery • Help Desk</p>
+                        </div>
+                    </div>
+
+                    <h2 class="text-white/90 text-2xl xl:text-3xl font-bold leading-snug mb-3">
+                        Fresh support,<br>delivered fast 🚴
+                    </h2>
+                    <p class="text-fresh-300 text-sm leading-relaxed mb-8">
+                        Get instant help with your orders, deliveries, refunds, and more — powered by AI, available 24/7.
+                    </p>
+
+                    <!-- Feature cards -->
+                    <div class="space-y-3">
+                        <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="text-2xl">📦</span>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Order Tracking</p>
+                                <p class="text-fresh-300 text-xs">Track deliveries in real-time</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="text-2xl">🎫</span>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Smart Ticketing</p>
+                                <p class="text-fresh-300 text-xs">Create & manage support tickets</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="text-2xl">💰</span>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Refunds & Returns</p>
+                                <p class="text-fresh-300 text-xs">Quick resolution for order issues</p>
+                            </div>
+                        </div>
+                        <div class="bg-white/10 backdrop-blur rounded-xl px-4 py-3 flex items-center gap-3">
+                            <span class="text-2xl">📧</span>
+                            <div>
+                                <p class="text-white text-sm font-semibold">Email Updates</p>
+                                <p class="text-fresh-300 text-xs">Automatic ticket confirmations</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bottom -->
+                <div class="mt-8">
+                    <div class="border-t border-white/10 pt-6 flex items-center gap-2">
+                        <span class="bike-move text-lg">🚴</span>
+                        <div>
+                            <p class="text-fresh-400 text-xs">© 2026 GoBharatFresh Pvt. Ltd.</p>
+                            <p class="text-fresh-500 text-[10px] mt-0.5">Delivering freshness across Bharat</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- ── MAIN CHAT AREA ── -->
+        <main class="flex-1 flex flex-col h-full min-w-0 bg-white dark:bg-gray-900 transition-colors duration-300">
+
+            <!-- ── Header ── -->
+            <header class="bg-gradient-to-r from-fresh-600 to-fresh-700 dark:from-fresh-800 dark:to-fresh-900 px-4 sm:px-6 py-3 sm:py-4 flex items-center gap-3 shrink-0 shadow-md">
+                <!-- Mobile menu button -->
+                <button onclick="openMobileSidebar()" class="lg:hidden p-2 -ml-1 rounded-lg hover:bg-white/10 transition text-white/80 hover:text-white">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"/>
+                    </svg>
+                </button>
+
+                <!-- Logo + Avatar -->
+                <div class="relative">
+                    <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-white/20 flex items-center justify-center text-xl">
+                        🥬
+                    </div>
+                    <span id="status-dot" class="status-dot absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-green-300 rounded-full ring-2 ring-fresh-700 dark:ring-fresh-900"></span>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-white font-bold text-base sm:text-lg leading-tight">GoBharatFresh</h1>
+                        <span class="hidden sm:inline-block bg-white/20 text-white text-[10px] font-semibold px-2 py-0.5 rounded-full">Help Desk</span>
+                    </div>
+                    <p id="status-text" class="text-fresh-200 text-xs sm:text-sm truncate flex items-center gap-1">
+                        <span class="bike-move">🚴</span> Vanya — your delivery support assistant
+                    </p>
+                </div>
+
+                <!-- Actions -->
+                <div class="flex items-center gap-1">
+                    <!-- Connection status -->
+                    <div id="connection-badge" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/10 mr-1">
+                        <div id="conn-dot" class="w-1.5 h-1.5 rounded-full bg-green-400"></div>
+                        <span id="conn-text" class="text-[10px] text-white/70 font-medium">Online</span>
+                    </div>
+
+                    <!-- Dark mode toggle -->
+                    <button onclick="toggleDarkMode()" id="dark-toggle" title="Toggle Dark Mode"
+                            class="p-2 sm:p-2.5 rounded-lg hover:bg-white/10 transition text-white/80 hover:text-white">
+                        <svg id="sun-icon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z"/>
+                        </svg>
+                        <svg id="moon-icon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z"/>
+                        </svg>
+                    </button>
+
+                    <!-- Load KB -->
+                    <button onclick="loadKnowledgeBase()" id="kb-btn" title="Load Knowledge Base"
+                            class="p-2 sm:p-2.5 rounded-lg hover:bg-white/10 transition text-white/80 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                        </svg>
+                    </button>
+
+                    <!-- New Chat -->
+                    <button onclick="clearChat()" title="New Chat"
+                            class="p-2 sm:p-2.5 rounded-lg hover:bg-white/10 transition text-white/80 hover:text-white">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15"/>
+                        </svg>
+                    </button>
+                </div>
+            </header>
+
+            <!-- ── Messages Area ── -->
+            <div id="chat-messages" class="flex-1 overflow-y-auto px-4 sm:px-6 lg:px-10 xl:px-16 py-5 sm:py-6 space-y-4 bg-fresh-50/40 dark:bg-gray-900/50 relative">
+                <!-- Welcome message -->
+                <div class="msg-enter msg-wrapper flex gap-3 items-end max-w-3xl mx-auto">
+                    <div class="w-8 h-8 rounded-full bg-fresh-100 dark:bg-fresh-900/50 text-fresh-700 dark:text-fresh-400 flex items-center justify-center text-sm shrink-0">🥬</div>
+                    <div class="bg-white dark:bg-gray-800 border border-fresh-100 dark:border-gray-700 rounded-2xl rounded-bl-md px-4 sm:px-5 py-3 sm:py-4 max-w-[85%] sm:max-w-[75%] shadow-sm">
+                        <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 leading-relaxed">
+                            Hi! I'm <strong class="text-fresh-700 dark:text-fresh-400">Vanya</strong>, your Help Desk Assistant at <strong class="text-fresh-700 dark:text-fresh-400">GoBharatFresh</strong> 🥬👋
+                            <br><br>I can help you with:
+                        </p>
+                        <ul class="text-sm sm:text-base text-gray-600 dark:text-gray-400 mt-2 ml-4 list-disc space-y-1">
+                            <li>🚚 Delivery status & order tracking</li>
+                            <li>💰 Refunds, returns & payment issues</li>
+                            <li>🎫 Creating & managing support tickets</li>
+                            <li>📋 Product availability & store info</li>
+                        </ul>
+                        <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 mt-3">How can I help you today?</p>
+                        <div class="mt-2 text-[10px] text-gray-400 dark:text-gray-500 select-none" data-ts></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ── Scroll to bottom button ── -->
+            <button id="scroll-btn"
+                    class="scroll-btn hidden absolute bottom-36 right-6 lg:right-20 z-20 w-10 h-10 bg-fresh-600 dark:bg-fresh-700 hover:bg-fresh-700 dark:hover:bg-fresh-600 text-white rounded-full shadow-lg flex items-center justify-center transition-all"
+                    onclick="scrollToBottom(true)">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5"/>
+                </svg>
+            </button>
+
+            <!-- ── Quick Actions ── -->
+            <div id="quick-actions" class="px-4 sm:px-6 lg:px-10 xl:px-16 pb-2 pt-1 bg-fresh-50/40 dark:bg-gray-900/50 shrink-0">
+                <div class="max-w-3xl mx-auto flex gap-2 flex-wrap">
+                    <button onclick="sendQuick('Where is my order?')"
+                            class="text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-fresh-200 dark:border-fresh-800 text-fresh-700 dark:text-fresh-400 hover:bg-fresh-50 dark:hover:bg-fresh-900/50 transition font-medium">
+                        🚚 Track Order
+                    </button>
+                    <button onclick="sendQuick('I want to create a support ticket')"
+                            class="text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-fresh-200 dark:border-fresh-800 text-fresh-700 dark:text-fresh-400 hover:bg-fresh-50 dark:hover:bg-fresh-900/50 transition font-medium">
+                        🎫 Create Ticket
+                    </button>
+                    <button onclick="sendQuick('I want a refund for my order')"
+                            class="text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-fresh-200 dark:border-fresh-800 text-fresh-700 dark:text-fresh-400 hover:bg-fresh-50 dark:hover:bg-fresh-900/50 transition font-medium">
+                        💰 Refund Request
+                    </button>
+                    <button onclick="sendQuick('Check my ticket status')"
+                            class="text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-fresh-200 dark:border-fresh-800 text-fresh-700 dark:text-fresh-400 hover:bg-fresh-50 dark:hover:bg-fresh-900/50 transition font-medium">
+                        🔍 Check Ticket
+                    </button>
+                    <button onclick="sendQuick('What delivery areas do you cover?')"
+                            class="text-xs sm:text-sm px-3 sm:px-4 py-1.5 sm:py-2 rounded-full border border-orange-200 dark:border-orange-800 text-orange-600 dark:text-orange-400 hover:bg-orange-50 dark:hover:bg-orange-900/30 transition font-medium">
+                        📍 Delivery Areas
+                    </button>
+                </div>
+            </div>
+
+            <!-- ── Input Bar ── -->
+            <div class="border-t border-fresh-100 dark:border-gray-700 bg-white dark:bg-gray-900 px-4 sm:px-6 lg:px-10 xl:px-16 py-3 sm:py-4 shrink-0 transition-colors duration-300">
+                <form onsubmit="handleSend(event)" class="max-w-3xl mx-auto flex items-end gap-2 sm:gap-3">
+                    <div class="flex-1 relative">
+                        <textarea id="user-input" rows="1" placeholder="Ask about orders, deliveries, refunds…"
+                                  class="w-full resize-none rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100 px-4 py-2.5 sm:py-3 pr-14 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-fresh-400 dark:focus:ring-fresh-600 focus:border-transparent transition placeholder-gray-400 dark:placeholder-gray-500"
+                                  onkeydown="handleKeyDown(event)"
+                                  oninput="autoResize(this); updateCharCount()"
+                                  maxlength="2000"></textarea>
+                        <span id="char-count" class="absolute bottom-2 right-3 text-[10px] text-gray-300 dark:text-gray-600 select-none pointer-events-none"></span>
+                    </div>
+                    <button type="submit" id="send-btn"
+                            class="bg-fresh-600 hover:bg-fresh-700 dark:bg-fresh-700 dark:hover:bg-fresh-600 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-xl p-2.5 sm:p-3 transition-all active:scale-95 shrink-0">
+                        <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 12L3.269 3.126A59.768 59.768 0 0121.485 12 59.77 59.77 0 013.27 20.876L5.999 12zm0 0h7.5"/>
+                        </svg>
+                    </button>
+                </form>
+                <div class="max-w-3xl mx-auto flex items-center justify-between mt-1.5">
+                    <p class="text-[10px] sm:text-xs text-gray-400 dark:text-gray-500">Powered by Vanya AI • GoBharatFresh Help Desk</p>
+                    <p class="text-[10px] text-gray-300 dark:text-gray-600 hidden sm:block">
+                        <kbd class="px-1 py-0.5 bg-gray-100 dark:bg-gray-800 rounded text-[9px]">Enter</kbd> send
+                        · <kbd class="px-1 py-0.5 bg-gray-100 dark:bg-gray-800 rounded text-[9px]">Shift+Enter</kbd> newline
+                    </p>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- ── Toast ── -->
+    <div id="toast"
+         class="fixed top-4 right-4 sm:top-6 sm:right-6 bg-fresh-800 dark:bg-fresh-700 text-white px-5 py-3 rounded-xl shadow-2xl text-sm font-medium
+                transform translate-x-[120%] transition-transform duration-300 z-[60] max-w-[90vw] flex items-center gap-2">
+        <span id="toast-icon"></span>
+        <span id="toast-text"></span>
+    </div>
+
+    <script>
+        // ─── State ───
+        const userId = 'user-' + Math.random().toString(36).substring(2, 10);
+        let isStreaming = false;
+        let userScrolledUp = false;
+        let lastQuery = '';
+        let messageCount = 0;
+
+        // ─── DOM refs ───
+        const messagesEl = document.getElementById('chat-messages');
+        const inputEl    = document.getElementById('user-input');
+        const sendBtn    = document.getElementById('send-btn');
+        const quickEl    = document.getElementById('quick-actions');
+        const scrollBtn  = document.getElementById('scroll-btn');
+
+        // ─── Dark Mode ───
+        function initDarkMode() {
+            const saved = localStorage.getItem('darkMode');
+            if (saved === 'true' || (saved === null && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            }
+            updateDarkModeIcons();
+        }
+
+        function toggleDarkMode() {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('darkMode', document.documentElement.classList.contains('dark'));
+            updateDarkModeIcons();
+        }
+
+        function updateDarkModeIcons() {
+            const isDark = document.documentElement.classList.contains('dark');
+            document.getElementById('sun-icon').classList.toggle('hidden', !isDark);
+            document.getElementById('moon-icon').classList.toggle('hidden', isDark);
+        }
+
+        initDarkMode();
+
+        // ─── Connection Status ───
+        function updateConnectionStatus() {
+            const dot = document.getElementById('conn-dot');
+            const text = document.getElementById('conn-text');
+            const badge = document.getElementById('connection-badge');
+            badge.classList.remove('hidden');
+            badge.classList.add('flex');
+            if (navigator.onLine) {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-green-400';
+                text.textContent = 'Online';
+            } else {
+                dot.className = 'w-1.5 h-1.5 rounded-full bg-red-400';
+                text.textContent = 'Offline';
+            }
+        }
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        updateConnectionStatus();
+
+        // ─── Mobile Sidebar ───
+        function openMobileSidebar() {
+            const overlay = document.getElementById('sidebar-overlay');
+            const panel = document.getElementById('sidebar-panel');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                overlay.classList.add('opacity-100');
+                panel.classList.remove('-translate-x-full');
+            });
+        }
+
+        function closeMobileSidebar() {
+            const overlay = document.getElementById('sidebar-overlay');
+            const panel = document.getElementById('sidebar-panel');
+            overlay.classList.remove('opacity-100');
+            overlay.classList.add('opacity-0');
+            panel.classList.add('-translate-x-full');
+            setTimeout(() => overlay.classList.add('hidden'), 300);
+        }
+
+        // ─── Auto-resize & char count ───
+        function autoResize(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+        }
+
+        function updateCharCount() {
+            const count = inputEl.value.length;
+            const el = document.getElementById('char-count');
+            if (count > 100) {
+                el.textContent = count + '/2000';
+            } else {
+                el.textContent = '';
+            }
+        }
+
+        // ─── Scroll handling ───
+        messagesEl.addEventListener('scroll', () => {
+            const { scrollTop, scrollHeight, clientHeight } = messagesEl;
+            userScrolledUp = (scrollHeight - scrollTop - clientHeight) > 100;
+            scrollBtn.classList.toggle('hidden', !userScrolledUp);
+            scrollBtn.style.display = userScrolledUp ? 'flex' : 'none';
+        });
+
+        function scrollToBottom(smooth = false) {
+            messagesEl.scrollTo({
+                top: messagesEl.scrollHeight,
+                behavior: smooth ? 'smooth' : 'auto'
+            });
+            userScrolledUp = false;
+            scrollBtn.style.display = 'none';
+        }
+
+        // ─── Keyboard ───
+        function handleKeyDown(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                handleSend(e);
+            }
+        }
+
+        // Global keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            // Escape to focus input
+            if (e.key === 'Escape') {
+                inputEl.focus();
+                closeMobileSidebar();
+            }
+        });
+
+        // ─── Send ───
+        function handleSend(e) {
+            e.preventDefault();
+            const text = inputEl.value.trim();
+            if (!text || isStreaming) return;
+            lastQuery = text;
+            sendMessage(text);
+        }
+
+        function sendQuick(text) {
+            if (isStreaming) return;
+            lastQuery = text;
+            sendMessage(text);
+        }
+
+        async function sendMessage(text) {
+            appendMessage('user', text);
+            inputEl.value = '';
+            inputEl.style.height = 'auto';
+            updateCharCount();
+            quickEl.classList.add('hidden');
+            setStreaming(true);
+
+            const typingId = showTyping();
+
+            try {
+                const response = await fetch(`/chat?userId=${encodeURIComponent(userId)}`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'text/plain' },
+                    body: text,
+                });
+
+                if (!response.ok) throw new Error(`Server error: ${response.status}`);
+
+                removeTyping(typingId);
+                const botBubble = appendMessage('bot', '');
+                const contentEl = botBubble.querySelector('.msg-content');
+
+                const reader = response.body.getReader();
+                const decoder = new TextDecoder();
+                let fullText = '';
+
+                while (true) {
+                    const { done, value } = await reader.read();
+                    if (done) break;
+
+                    const chunk = decoder.decode(value, { stream: true });
+                    const lines = chunk.split('\n');
+                    for (const line of lines) {
+                        if (line.startsWith('data:')) {
+                            const data = line.substring(5);
+                            if (data.trim() === '[DONE]') continue;
+                            fullText += data;
+                        } else if (line.trim() !== '' && !line.startsWith(':') && !line.startsWith('event:') && !line.startsWith('id:')) {
+                            fullText += line;
+                        }
+                    }
+                    contentEl.innerHTML = renderMarkdown(fullText);
+                    if (!userScrolledUp) scrollToBottom();
+                }
+
+                if (fullText.trim() === '') {
+                    contentEl.innerHTML = '<span class="text-gray-400 dark:text-gray-500 italic">No response received.</span>';
+                }
+
+                // Store raw text for copy
+                botBubble._rawText = fullText;
+                messageCount++;
+
+            } catch (err) {
+                removeTyping(typingId);
+                const errorBubble = appendMessage('bot', '', true);
+                const contentEl = errorBubble.querySelector('.msg-content');
+                contentEl.innerHTML = `
+                    <div class="flex items-start gap-2">
+                        <span class="text-red-500 dark:text-red-400">⚠️</span>
+                        <div>
+                            <p class="text-red-600 dark:text-red-400 font-medium">Something went wrong</p>
+                            <p class="text-gray-500 dark:text-gray-400 text-xs mt-0.5">${escapeHtml(err.message)}</p>
+                            <button onclick="retryLastMessage()" class="mt-2 text-xs px-3 py-1.5 rounded-lg bg-fresh-50 dark:bg-fresh-900/40 text-fresh-700 dark:text-fresh-400 hover:bg-fresh-100 dark:hover:bg-fresh-900/60 border border-fresh-200 dark:border-fresh-800 transition font-medium">
+                                ↻ Retry
+                            </button>
+                        </div>
+                    </div>
+                `;
+                console.error('Chat error:', err);
+            } finally {
+                setStreaming(false);
+                scrollToBottom(true);
+            }
+        }
+
+        function retryLastMessage() {
+            if (lastQuery && !isStreaming) {
+                // Remove the error message
+                const lastMsg = messagesEl.lastElementChild;
+                if (lastMsg) lastMsg.remove();
+                sendMessage(lastQuery);
+            }
+        }
+
+        // ─── Message rendering ───
+        function getTimestamp() {
+            return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        }
+
+        function appendMessage(role, text, isError = false) {
+            const wrapper = document.createElement('div');
+            const ts = getTimestamp();
+            wrapper.className = 'msg-enter msg-wrapper flex gap-3 max-w-3xl mx-auto ' + (role === 'user' ? 'justify-end' : 'items-end');
+
+            if (role === 'user') {
+                wrapper.innerHTML = `
+                    <div class="bg-fresh-600 dark:bg-fresh-700 text-white rounded-2xl rounded-br-md px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] shadow-sm">
+                        <p class="text-sm sm:text-base leading-relaxed msg-content">${escapeHtml(text)}</p>
+                        <div class="mt-1.5 text-[10px] text-fresh-200/60 text-right select-none">${ts}</div>
+                    </div>
+                    <div class="w-8 h-8 rounded-full bg-fresh-100 dark:bg-fresh-900/50 text-fresh-700 dark:text-fresh-400 flex items-center justify-center text-xs font-bold shrink-0">U</div>
+                `;
+            } else {
+                wrapper.innerHTML = `
+                    <div class="w-8 h-8 rounded-full bg-fresh-100 dark:bg-fresh-900/50 flex items-center justify-center text-sm shrink-0">🥬</div>
+                    <div class="relative group bg-white dark:bg-gray-800 border ${isError ? 'border-red-200 dark:border-red-800/50' : 'border-fresh-100 dark:border-gray-700'} rounded-2xl rounded-bl-md px-4 sm:px-5 py-2.5 sm:py-3 max-w-[85%] sm:max-w-[75%] shadow-sm">
+                        <div class="text-sm sm:text-base text-gray-800 dark:text-gray-200 leading-relaxed bot-markdown msg-content">${text ? renderMarkdown(text) : ''}</div>
+                        <div class="mt-1.5 flex items-center justify-between gap-3">
+                            <span class="text-[10px] text-gray-300 dark:text-gray-600 select-none">${ts}</span>
+                            ${!isError ? `<button onclick="copyMessage(this)" class="copy-btn text-[10px] text-gray-400 dark:text-gray-500 hover:text-fresh-600 dark:hover:text-fresh-400 transition flex items-center gap-1" title="Copy response">
+                                <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9.75a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184"/></svg>
+                                Copy
+                            </button>` : ''}
+                        </div>
+                    </div>
+                `;
+                wrapper._rawText = text;
+            }
+
+            messagesEl.appendChild(wrapper);
+            scrollToBottom();
+            return wrapper;
+        }
+
+        function copyMessage(btn) {
+            const wrapper = btn.closest('.msg-wrapper');
+            const content = wrapper.querySelector('.msg-content');
+            // Get plain text from the rendered content
+            const text = content.innerText || content.textContent;
+            navigator.clipboard.writeText(text).then(() => {
+                const origHTML = btn.innerHTML;
+                btn.innerHTML = '<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5"/></svg> Copied!';
+                btn.classList.add('text-fresh-600', 'dark:text-fresh-400');
+                setTimeout(() => {
+                    btn.innerHTML = origHTML;
+                    btn.classList.remove('text-fresh-600', 'dark:text-fresh-400');
+                }, 1500);
+            });
+        }
+
+        // ─── Typing indicator ───
+        function showTyping() {
+            const id = 'typing-' + Date.now();
+            const el = document.createElement('div');
+            el.id = id;
+            el.className = 'msg-enter flex gap-3 items-end max-w-3xl mx-auto';
+            el.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-fresh-100 dark:bg-fresh-900/50 flex items-center justify-center text-sm shrink-0">🥬</div>
+                <div class="bg-white dark:bg-gray-800 border border-fresh-100 dark:border-gray-700 rounded-2xl rounded-bl-md px-4 py-3 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="flex gap-1.5 items-center">
+                            <div class="typing-dot w-2 h-2 bg-fresh-400 dark:bg-fresh-600 rounded-full"></div>
+                            <div class="typing-dot w-2 h-2 bg-fresh-400 dark:bg-fresh-600 rounded-full"></div>
+                            <div class="typing-dot w-2 h-2 bg-fresh-400 dark:bg-fresh-600 rounded-full"></div>
+                        </div>
+                        <span class="text-xs text-gray-400 dark:text-gray-500 ml-1">Vanya is thinking…</span>
+                    </div>
+                </div>
+            `;
+            messagesEl.appendChild(el);
+            scrollToBottom();
+
+            // Update header status
+            document.getElementById('status-text').innerHTML = '<span class="inline-block w-1.5 h-1.5 rounded-full bg-yellow-300 mr-1 animate-pulse"></span> Vanya is typing…';
+
+            return id;
+        }
+
+        function removeTyping(id) {
+            const el = document.getElementById(id);
+            if (el) el.remove();
+            document.getElementById('status-text').innerHTML = '<span class="bike-move">🚴</span> Vanya — your delivery support assistant';
+        }
+
+        function setStreaming(val) {
+            isStreaming = val;
+            sendBtn.disabled = val;
+            inputEl.disabled = val;
+            if (!val) inputEl.focus();
+        }
+
+        // ─── Markdown Renderer ───
+        function renderMarkdown(text) {
+            let html = escapeHtml(text);
+
+            // Code blocks (``` ... ```)
+            html = html.replace(/```(\w*)\n?([\s\S]*?)```/g, (_, lang, code) => {
+                return `<pre><code class="code-block">${code.trim()}</code></pre>`;
+            });
+
+            // Inline code
+            html = html.replace(/`([^`]+)`/g, '<code>$1</code>');
+
+            // Tables
+            html = html.replace(/^(\|.+\|)\n(\|[\s\-:|]+\|)\n((?:\|.+\|\n?)*)/gm, (match, header, sep, body) => {
+                const headers = header.split('|').filter(c => c.trim()).map(c => `<th>${c.trim()}</th>`).join('');
+                const rows = body.trim().split('\n').map(row => {
+                    const cells = row.split('|').filter(c => c.trim()).map(c => `<td>${c.trim()}</td>`).join('');
+                    return `<tr>${cells}</tr>`;
+                }).join('');
+                return `<table><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+            });
+
+            // Headings
+            html = html.replace(/^### (.+)$/gm, '<h3>$1</h3>');
+            html = html.replace(/^## (.+)$/gm, '<h2>$1</h2>');
+            html = html.replace(/^# (.+)$/gm, '<h1>$1</h1>');
+
+            // Blockquote
+            html = html.replace(/^&gt; (.+)$/gm, '<blockquote>$1</blockquote>');
+
+            // Horizontal rule
+            html = html.replace(/^---$/gm, '<hr>');
+
+            // Bold & italic
+            html = html.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+            html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            html = html.replace(/\*(.+?)\*/g, '<em>$1</em>');
+
+            // Links
+            html = html.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+            // Unordered lists
+            html = html.replace(/^[\-\*] (.+)$/gm, '<li>$1</li>');
+            html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+
+            // Ordered lists
+            html = html.replace(/^\d+\. (.+)$/gm, '<li>$1</li>');
+
+            // Line breaks (but not inside <pre>)
+            html = html.replace(/\n/g, '<br>');
+
+            // Clean up double <br> inside block elements
+            html = html.replace(/<br><(h[1-3]|ul|ol|pre|table|blockquote|hr)/g, '<$1');
+            html = html.replace(/<\/(h[1-3]|ul|ol|pre|table|blockquote)><br>/g, '</$1>');
+
+            return html;
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ─── Clear Chat ───
+        function clearChat() {
+            messagesEl.innerHTML = '';
+            quickEl.classList.remove('hidden');
+            messageCount = 0;
+            const ts = getTimestamp();
+
+            const wrapper = document.createElement('div');
+            wrapper.className = 'msg-enter msg-wrapper flex gap-3 items-end max-w-3xl mx-auto';
+            wrapper.innerHTML = `
+                <div class="w-8 h-8 rounded-full bg-fresh-100 dark:bg-fresh-900/50 text-fresh-700 dark:text-fresh-400 flex items-center justify-center text-sm shrink-0">🥬</div>
+                <div class="bg-white dark:bg-gray-800 border border-fresh-100 dark:border-gray-700 rounded-2xl rounded-bl-md px-4 sm:px-5 py-3 sm:py-4 max-w-[85%] sm:max-w-[75%] shadow-sm">
+                    <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 leading-relaxed">
+                        Hi! I'm <strong class="text-fresh-700 dark:text-fresh-400">Vanya</strong>, your Help Desk Assistant at <strong class="text-fresh-700 dark:text-fresh-400">GoBharatFresh</strong> 🥬👋
+                    </p>
+                    <p class="text-sm sm:text-base text-gray-800 dark:text-gray-200 mt-2">How can I help you today?</p>
+                    <div class="mt-2 text-[10px] text-gray-300 dark:text-gray-600 select-none">${ts}</div>
+                </div>
+            `;
+            messagesEl.appendChild(wrapper);
+            showToast('Chat cleared — starting fresh! 🌿', 'success');
+        }
+
+        // ─── Knowledge Base ───
+        async function loadKnowledgeBase() {
+            const btn = document.getElementById('kb-btn');
+            btn.disabled = true;
+            const svgEl = btn.querySelector('svg');
+            svgEl.classList.add('animate-spin');
+            showToast('Loading knowledge base…', 'info');
+
+            try {
+                const res = await fetch('/api/load-data', { method: 'POST' });
+                const msg = await res.text();
+                showToast(res.ok ? 'Knowledge base loaded!' : msg, res.ok ? 'success' : 'error');
+            } catch (e) {
+                showToast('Failed to load knowledge base', 'error');
+            } finally {
+                btn.disabled = false;
+                svgEl.classList.remove('animate-spin');
+            }
+        }
+
+        // ─── Toast ───
+        function showToast(msg, type = 'info') {
+            const toast = document.getElementById('toast');
+            const iconEl = document.getElementById('toast-icon');
+            const textEl = document.getElementById('toast-text');
+
+            const icons = {
+                success: '✅',
+                error: '❌',
+                info: 'ℹ️',
+                warning: '⚠️'
+            };
+
+            iconEl.textContent = icons[type] || icons.info;
+            textEl.textContent = msg;
+            toast.classList.add('toast-enter');
+            setTimeout(() => toast.classList.remove('toast-enter'), 3000);
+        }
+
+        // ─── Init ───
+        // Set welcome timestamp
+        const welcomeTs = document.querySelector('[data-ts]');
+        if (welcomeTs) welcomeTs.textContent = getTimestamp();
+
+        inputEl.focus();
+    </script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 package com.example.AiHelpDesk.Tools;
 
+import com.example.AiHelpDesk.Entity.Order;
 import com.example.AiHelpDesk.Entity.Ticket;
 import com.example.AiHelpDesk.Service.TicketService;
 import com.example.AiHelpDesk.Service.TicketServiceImpl;
@@ -41,5 +42,6 @@ public class TicketTool {
     public Optional<Ticket> findByEmail(String email){
        return ticketService.getTicketByEmail(email);
     }
+
 
 }

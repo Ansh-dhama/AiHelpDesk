@@ -1,6 +1,7 @@
 package com.example.AiHelpDesk.Service;
 
 import com.example.AiHelpDesk.Tools.EmailTool;
+import com.example.AiHelpDesk.Tools.OrderTool;
 import com.example.AiHelpDesk.Tools.TicketTool;
 import com.openai.models.ChatModel;
 import org.springframework.ai.chat.client.ChatClient;
@@ -19,15 +20,18 @@ public class AiServiceImpl implements AiService {
    private TicketTool ticketTool;
    private EmailTool emailTool;
    private RagService ragService;
+   private OrderTool orderTool;
    @Value("classpath:helpDesk.st")
    private Resource helpDeskPropmt;
 
 
-   public AiServiceImpl(@Qualifier("openChat") ChatClient chatClient , TicketTool ticketTool, EmailTool emailTool, RagService ragService, LoadData loadData) {
+   public AiServiceImpl(@Qualifier("openChat") ChatClient chatClient , TicketTool ticketTool,
+                        EmailTool emailTool, RagService ragService, LoadData loadData , OrderTool orderTool) {
        this.chatClient = chatClient;
        this.ticketTool = ticketTool;
        this.emailTool = emailTool;
        this.ragService = ragService;
+       this.orderTool = orderTool;
    }
 
     @Override
@@ -35,7 +39,7 @@ public class AiServiceImpl implements AiService {
 
        return chatClient.prompt()
                .user(query)
-               .tools(ticketTool, emailTool)
+               .tools(ticketTool, emailTool , orderTool)
                .system(helpDeskPropmt)
                .advisors(getAugmentationAdvisor())
                .advisors(a-> a.param(ChatMemory.CONVERSATION_ID , userId))
